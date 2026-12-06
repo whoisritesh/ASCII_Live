@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Living ASCII Portrait Studio — Pro Edition</title>
+  <title>Living ASCII Portrait Studio — Ultra v2.0</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -23,7 +23,7 @@
       cursor: crosshair;
     }
 
-    /* Top-Left Telemetry & Shortcut Hint */
+    /* Top HUD */
     #hud-top {
       position: fixed;
       top: 16px;
@@ -33,6 +33,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
       pointer-events: none;
       transition: opacity 0.35s ease;
     }
@@ -43,7 +44,7 @@
       font-size: 11px;
       letter-spacing: 0.08em;
       color: rgba(255, 255, 255, 0.78);
-      background: rgba(10, 10, 10, 0.62);
+      background: rgba(10, 10, 10, 0.65);
       border: 1px solid rgba(255, 255, 255, 0.14);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
@@ -62,7 +63,7 @@
       font-size: 11.5px;
       letter-spacing: 0.06em;
       color: #ffffff;
-      background: rgba(20, 20, 20, 0.88);
+      background: rgba(18, 18, 18, 0.9);
       border: 1px solid rgba(255, 255, 255, 0.25);
       backdrop-filter: blur(12px);
       padding: 7px 16px;
@@ -74,6 +75,48 @@
     #toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+    }
+
+    /* Custom Text Modal */
+    #text-modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 55;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      width: min(420px, 90vw);
+      padding: 20px;
+      border-radius: 16px;
+      background: rgba(14, 14, 14, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
+    }
+    #text-modal.open { display: flex; }
+    #text-modal h3 {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.85);
+    }
+    #custom-text-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(0, 0, 0, 0.7);
+      color: #ffffff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 14px;
+      outline: none;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
     }
 
     /* Drag & Drop Overlay */
@@ -121,19 +164,26 @@
     /* Expandable Pro Tuning & Color Studio Drawer */
     #tuning-panel {
       display: none;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px 20px;
+      border-radius: 18px;
+      background: rgba(12, 12, 12, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.9);
+      max-width: 95vw;
+    }
+    #tuning-panel.open { display: flex; }
+
+    .panel-row {
+      display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
       gap: 12px 16px;
-      padding: 12px 18px;
-      border-radius: 18px;
-      background: rgba(12, 12, 12, 0.82);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.88);
     }
-    #tuning-panel.open { display: flex; }
 
     .slider-group {
       display: flex;
@@ -170,7 +220,6 @@
       cursor: pointer;
     }
 
-    /* Custom Color Pickers */
     .color-studio {
       display: flex;
       align-items: center;
@@ -211,11 +260,11 @@
       gap: 6px;
       padding: 8px 13px;
       border-radius: 999px;
-      background: rgba(12, 12, 12, 0.68);
+      background: rgba(12, 12, 12, 0.7);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.82);
     }
 
     .divider {
@@ -260,67 +309,99 @@
 <body>
   <div id="hud-top">
     <div id="telemetry" class="badge">0 × 0 GLYPHS · 60 FPS · PROCEDURAL</div>
-    <div id="shortcuts-badge" class="badge">[SPACE] REPLAY · [S] SOBEL · [D] DITHER · [H] HUD · [P] PNG</div>
+    <div id="shortcuts-badge" class="badge">[SPACE] REPLAY · [SHIFT+CLICK] PIN NODE · [I] INVERT · [H] HUD · [P] PNG</div>
   </div>
   <div id="toast">ACTION COMPLETE</div>
-  <div id="drop-overlay">DROP PORTRAIT IMAGE (JPG / PNG / WEBP)</div>
+  <div id="drop-overlay">DROP IMAGE OR VIDEO (JPG / PNG / WEBP / MP4 / WEBM)</div>
+
+  <div id="text-modal">
+    <h3>3D SCULPTED ASCII TYPOGRAPHY</h3>
+    <input type="text" id="custom-text-input" value="ASCII STUDIO" maxlength="28" placeholder="Enter text..." />
+    <div class="modal-actions">
+      <button id="btn-text-cancel" class="pill-btn" type="button">Cancel</button>
+      <button id="btn-text-apply" class="pill-btn active" type="button">Render Text</button>
+    </div>
+  </div>
+
   <canvas id="studio-canvas"></canvas>
 
-  <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" hidden />
-  <video id="webcam-video" autoplay playsinline muted hidden></video>
+  <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden />
+  <input type="file" id="preset-input" accept="application/json" hidden />
+  <video id="media-video" autoplay loop playsinline muted hidden></video>
 
   <div id="dock-wrapper">
     <div id="tuning-panel">
-      <div class="slider-group">
-        <div class="slider-header"><span>CELL SIZE</span><span id="val-cell">9px</span></div>
-        <input type="range" id="ctrl-cell" min="4" max="14" step="1" value="9" />
-      </div>
-      <div class="slider-group">
-        <div class="slider-header"><span>GAMMA</span><span id="val-gamma">1.15</span></div>
-        <input type="range" id="ctrl-gamma" min="0.5" max="2.5" step="0.05" value="1.15" />
-      </div>
-      <div class="slider-group">
-        <div class="slider-header"><span>VOID CUTOFF</span><span id="val-cutoff">0.08</span></div>
-        <input type="range" id="ctrl-cutoff" min="0" max="0.55" step="0.01" value="0.08" />
-      </div>
-      <div class="slider-group">
-        <div class="slider-header"><span>ISOLATE BG</span><span id="val-isolate">0.20</span></div>
-        <input type="range" id="ctrl-isolate" min="0" max="1.0" step="0.05" value="0.20" />
-      </div>
-      <div class="slider-group">
-        <div class="slider-header"><span>EDGE THRESH</span><span id="val-edge">0.28</span></div>
-        <input type="range" id="ctrl-edge" min="0.08" max="0.75" step="0.02" value="0.28" />
-      </div>
-      <div class="slider-group">
-        <div class="slider-header"><span>FORCE RADIUS</span><span id="val-radius">135px</span></div>
-        <input type="range" id="ctrl-radius" min="40" max="300" step="5" value="135" />
-      </div>
-      <div class="slider-group">
-        <div class="slider-header"><span>FORCE POWER</span><span id="val-strength">1.0</span></div>
-        <input type="range" id="ctrl-strength" min="0" max="2.5" step="0.1" value="1.0" />
+      <div class="panel-row">
+        <div class="slider-group">
+          <div class="slider-header"><span>CELL SIZE</span><span id="val-cell">9px</span></div>
+          <input type="range" id="ctrl-cell" min="4" max="15" step="1" value="9" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span>BRIGHTNESS</span><span id="val-bright">1.00</span></div>
+          <input type="range" id="ctrl-bright" min="0.4" max="2.0" step="0.05" value="1.00" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span>GAMMA</span><span id="val-gamma">1.15</span></div>
+          <input type="range" id="ctrl-gamma" min="0.5" max="2.5" step="0.05" value="1.15" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span>VOID CUTOFF</span><span id="val-cutoff">0.08</span></div>
+          <input type="range" id="ctrl-cutoff" min="0" max="0.55" step="0.01" value="0.08" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span>ISOLATE BG</span><span id="val-isolate">0.20</span></div>
+          <input type="range" id="ctrl-isolate" min="0" max="1.0" step="0.05" value="0.20" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span>EDGE THRESH</span><span id="val-edge">0.28</span></div>
+          <input type="range" id="ctrl-edge" min="0.08" max="0.75" step="0.02" value="0.28" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span>FORCE RADIUS</span><span id="val-radius">135px</span></div>
+          <input type="range" id="ctrl-radius" min="40" max="300" step="5" value="135" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-header"><span>FORCE POWER</span><span id="val-strength">1.0</span></div>
+          <input type="range" id="ctrl-strength" min="0" max="2.5" step="0.1" value="1.0" />
+        </div>
       </div>
 
-      <div class="color-studio" title="Custom Color Combination">
-        <label class="color-chip">
-          <input type="color" id="pick-low" value="#737373" />
-          <span>MID</span>
-        </label>
-        <label class="color-chip">
-          <input type="color" id="pick-high" value="#ffffff" />
-          <span>HIGH</span>
-        </label>
-        <label class="color-chip">
-          <input type="color" id="pick-bg" value="#000000" />
-          <span>BG</span>
-        </label>
+      <div class="panel-row">
+        <button id="invert-toggle" class="pill-btn" type="button">Invert: OFF</button>
+        <button id="dither-toggle" class="pill-btn active" type="button">Dither: ON</button>
+        <button id="rain-toggle" class="pill-btn" type="button">Matrix Rain: OFF</button>
+        <button id="rgb-toggle" class="pill-btn" type="button">RGB Split: OFF</button>
+        <button id="crt-toggle" class="pill-btn" type="button">CRT: OFF</button>
+        <button id="btn-clear-pins" class="pill-btn" type="button">Clear Pins (0)</button>
+
+        <div class="color-studio" title="Custom Color Combination">
+          <label class="color-chip">
+            <input type="color" id="pick-low" value="#737373" />
+            <span>MID</span>
+          </label>
+          <label class="color-chip">
+            <input type="color" id="pick-high" value="#ffffff" />
+            <span>HIGH</span>
+          </label>
+          <label class="color-chip">
+            <input type="color" id="pick-bg" value="#000000" />
+            <span>BG</span>
+          </label>
+        </div>
+
+        <button id="btn-save-preset" class="pill-btn" type="button">Save Preset</button>
+        <button id="btn-load-preset" class="pill-btn" type="button">Load Preset</button>
+        <button id="btn-reset" class="pill-btn" type="button">Reset</button>
       </div>
     </div>
 
     <div id="dock">
-      <button id="btn-upload" class="pill-btn" type="button">Upload</button>
+      <button id="btn-upload" class="pill-btn" type="button">Media</button>
       <button id="btn-webcam" class="pill-btn" type="button">Webcam</button>
+      <button id="btn-screen" class="pill-btn" type="button">Screen</button>
+      <button id="btn-text" class="pill-btn" type="button">Text</button>
       <button id="btn-freeze" class="pill-btn" type="button" style="display:none;">Freeze</button>
-      <button id="btn-audio" class="pill-btn" type="button">Audio Mic</button>
+      <button id="btn-audio" class="pill-btn" type="button">Audio</button>
       <button id="btn-replay" class="pill-btn" type="button">Replay</button>
 
       <div class="divider"></div>
@@ -361,17 +442,15 @@
         <option value="glitch">Cursor: Glitch</option>
       </select>
 
-      <button id="dither-toggle" class="pill-btn active" type="button">Dither: ON</button>
       <button id="edge-toggle" class="pill-btn active" type="button">Sobel: ON</button>
       <button id="bloom-toggle" class="pill-btn active" type="button">Bloom: ON</button>
-      <button id="crt-toggle" class="pill-btn" type="button">CRT: OFF</button>
-      <button id="tune-toggle" class="pill-btn" type="button">Tune</button>
+      <button id="tune-toggle" class="pill-btn" type="button">Studio FX</button>
 
       <div class="divider"></div>
 
       <button id="btn-png" class="pill-btn" type="button">PNG 2×</button>
       <button id="btn-js" class="pill-btn" type="button">portrait-data.js</button>
-      <button id="btn-embed" class="pill-btn" type="button">Copy Embed</button>
+      <button id="btn-embed" class="pill-btn" type="button">Embed</button>
       <button id="btn-rec" class="pill-btn" type="button">Rec 5s</button>
     </div>
   </div>
@@ -386,7 +465,9 @@
     const dropOverlay = document.getElementById('drop-overlay');
     const toastEl = document.getElementById('toast');
     const fileInput = document.getElementById('file-input');
-    const videoEl = document.getElementById('webcam-video');
+    const presetInput = document.getElementById('preset-input');
+    const videoEl = document.getElementById('media-video');
+    const textModal = document.getElementById('text-modal');
 
     const sourceCanvas = document.createElement('canvas');
     const sourceCtx = sourceCanvas.getContext('2d');
@@ -435,20 +516,24 @@
       matrix_dual: { low: '#064e3b', high: '#a7f3d0', bg: '#000000' }
     };
 
-    const config = {
+    const DEFAULT_CONFIG = {
       cellSize: 9,
       charAspect: 0.60,
       rampKey: 'classic',
       themeKey: 'white',
       cursorMode: 'repel',
+      brightness: 1.0,
       gamma: 1.15,
       cutoff: 0.08,
       isolate: 0.20,
+      invert: false,
       dither: true,
       edgeContours: true,
       edgeThreshold: 0.28,
       bloom: true,
       crt: false,
+      matrixRain: false,
+      rgbSplit: false,
       forceRadius: 135,
       forceStrength: 1.0,
       colorLow: '#737373',
@@ -456,12 +541,15 @@
       colorBg: '#000000'
     };
 
+    const config = { ...DEFAULT_CONFIG };
+
     const state = {
       width: window.innerWidth,
       height: window.innerHeight,
       dpr: Math.min(window.devicePixelRatio || 1, 2),
-      mode: 'PROCEDURAL',
-      webcamStream: null,
+      mode: 'PROCEDURAL', // PROCEDURAL | IMAGE | VIDEO | WEBCAM | SCREEN | TEXT | FROZEN
+      liveStream: null,
+      videoUrl: null,
       audioCtx: null,
       analyser: null,
       audioData: null,
@@ -480,6 +568,9 @@
       vx: new Float32Array(0),
       vy: new Float32Array(0),
       rowNoise: new Float32Array(0),
+      rainDrops: new Float32Array(0),
+      rainSpeeds: new Float32Array(0),
+      pins: [],
       revealStart: performance.now(),
       shockwaves: [],
       pointer: { x: -9999, y: -9999, active: false }
@@ -633,7 +724,43 @@
       sourceCtx.stroke();
     }
 
-    // Floyd–Steinberg Error-Diffusion Dithering Pass
+    function renderCustomTextSource(text) {
+      stopActiveMedia();
+      const w = 1200, h = 600;
+      sourceCanvas.width = w;
+      sourceCanvas.height = h;
+      sourceCtx.fillStyle = '#000000';
+      sourceCtx.fillRect(0, 0, w, h);
+
+      const clean = (text || 'ASCII STUDIO').trim().toUpperCase();
+      let fontSize = 150;
+      sourceCtx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+      while (sourceCtx.measureText(clean).width > w * 0.86 && fontSize > 32) {
+        fontSize -= 6;
+        sourceCtx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+      }
+
+      sourceCtx.textAlign = 'center';
+      sourceCtx.textBaseline = 'middle';
+
+      // Studio-lit 3D metallic bevel gradient
+      const grad = sourceCtx.createLinearGradient(0, h * 0.32, 0, h * 0.68);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.48, '#b5b5b5');
+      grad.addColorStop(0.52, '#404040');
+      grad.addColorStop(1, '#e5e5e5');
+
+      sourceCtx.shadowColor = 'rgba(255, 255, 255, 0.38)';
+      sourceCtx.shadowBlur = 28;
+      sourceCtx.fillStyle = grad;
+      sourceCtx.fillText(clean, w * 0.5, h * 0.5);
+      sourceCtx.shadowBlur = 0;
+
+      state.mode = 'TEXT';
+      sampleGrid(true);
+      showToast(`RENDERED "${clean}"`);
+    }
+
     function computeDitheredGrid() {
       const { cols, rows, lumaGrid } = state;
       const count = cols * rows;
@@ -655,7 +782,7 @@
 
           const newVal = Math.round(oldVal * levels) / levels;
           buf[i] = Math.min(1, Math.max(0, newVal));
-          const err = (oldVal - newVal) * 0.75; // damped diffusion to preserve crisp edges
+          const err = (oldVal - newVal) * 0.75;
 
           if (x + 1 < cols && buf[i + 1] > 0) buf[i + 1] += err * (7 / 16);
           if (y + 1 < rows) {
@@ -721,6 +848,18 @@
           state.rowNoise[y] = (Math.sin(y * 12.9898) * 43758.5453) % 1;
         }
       }
+      if (state.rainDrops.length !== cols) {
+        state.rainDrops = new Float32Array(cols);
+        state.rainSpeeds = new Float32Array(cols);
+        for (let x = 0; x < cols; x++) {
+          state.rainDrops[x] = Math.random() * rows;
+          state.rainSpeeds[x] = 8 + Math.random() * 18;
+        }
+      }
+    }
+
+    function isLiveVideoMode() {
+      return state.mode === 'WEBCAM' || state.mode === 'SCREEN' || state.mode === 'VIDEO';
     }
 
     function sampleGrid(triggerReveal = false) {
@@ -742,7 +881,7 @@
       let srcW = sourceCanvas.width;
       let srcH = sourceCanvas.height;
 
-      if (state.mode === 'WEBCAM' && videoEl.readyState >= 2) {
+      if (isLiveVideoMode() && videoEl.readyState >= 2) {
         src = videoEl;
         srcW = videoEl.videoWidth || 640;
         srcH = videoEl.videoHeight || 480;
@@ -765,6 +904,8 @@
       const imgData = sampleCtx.getImageData(0, 0, cols, rows).data;
       const invGamma = 1 / config.gamma;
       const isolateStrength = config.isolate;
+      const bright = config.brightness;
+      const invert = config.invert;
 
       for (let y = 0; y < rows; y++) {
         const ny = (y / rows - 0.54) * 1.45;
@@ -778,7 +919,8 @@
           const gRaw = imgData[idx + 1];
           const bRaw = imgData[idx + 2];
 
-          let luma = (0.299 * rRaw + 0.587 * gRaw + 0.114 * bRaw) / 255;
+          let luma = ((0.299 * rRaw + 0.587 * gRaw + 0.114 * bRaw) / 255) * bright;
+          if (invert) luma = 1 - Math.min(1, luma);
 
           if (isolateStrength > 0) {
             const nx = (x / cols - 0.5) * 2.1;
@@ -790,12 +932,11 @@
           luma = Math.pow(Math.min(1, Math.max(0, luma)), invGamma);
           state.lumaGrid[i] = luma < config.cutoff ? 0 : luma;
 
-          // Store vibrancy-boosted True RGB per cell
           const rgbIdx = i * 3;
-          const boost = 1.2;
-          state.rgbGrid[rgbIdx]     = Math.min(255, Math.round(rRaw * boost));
-          state.rgbGrid[rgbIdx + 1] = Math.min(255, Math.round(gRaw * boost));
-          state.rgbGrid[rgbIdx + 2] = Math.min(255, Math.round(bRaw * boost));
+          const boost = 1.2 * bright;
+          state.rgbGrid[rgbIdx]     = Math.min(255, Math.round((invert ? 255 - rRaw : rRaw) * boost));
+          state.rgbGrid[rgbIdx + 1] = Math.min(255, Math.round((invert ? 255 - gRaw : gRaw) * boost));
+          state.rgbGrid[rgbIdx + 2] = Math.min(255, Math.round((invert ? 255 - bRaw : bRaw) * boost));
         }
       }
 
@@ -804,7 +945,6 @@
       if (triggerReveal) state.revealStart = performance.now();
     }
 
-    // Audio-Reactive Microphone Analyzer
     async function toggleAudioMic() {
       const btnAudio = document.getElementById('btn-audio');
       if (state.audioCtx) {
@@ -814,7 +954,7 @@
         state.audioEnergy = 0;
         state.audioBass = 0;
         btnAudio.classList.remove('active');
-        btnAudio.textContent = 'Audio Mic';
+        btnAudio.textContent = 'Audio';
         showToast('AUDIO REACTIVE OFF');
         return;
       }
@@ -831,7 +971,7 @@
         state.analyser = analyser;
         state.audioData = new Uint8Array(analyser.frequencyBinCount);
         btnAudio.classList.add('active');
-        btnAudio.textContent = 'Audio: LIVE';
+        btnAudio.textContent = 'Audio: ON';
         showToast('AUDIO REACTIVE PULSE ENABLED');
       } catch (err) {
         alert('Microphone access denied or unavailable: ' + err.message);
@@ -852,7 +992,6 @@
       const bass = bassSum / 12;
       state.audioEnergy = totalSum / len;
 
-      // Trigger radial shockwave on sharp bass transient
       if (bass > 0.68 && state.audioBass <= 0.68) {
         state.shockwaves.push({ x: state.width * 0.5, y: state.height * 0.5, start: now });
       }
@@ -876,13 +1015,41 @@
         telemetryEl.textContent = `${state.cols} × ${state.rows} GLYPHS · ${state.fps} FPS · ${state.mode}`;
       }
 
-      if (state.mode === 'WEBCAM') {
+      if (isLiveVideoMode()) {
         sampleGrid(false);
+      }
+      if (config.matrixRain) {
+        for (let x = 0; x < state.cols; x++) {
+          state.rainDrops[x] = (state.rainDrops[x] + state.rainSpeeds[x] * dt) % (state.rows + 14);
+        }
       }
       updateAudioMetrics(now);
 
       renderFrame(now);
       requestAnimationFrame(tick);
+    }
+
+    function applyFieldForce(baseX, baseY, fx, fy, radiusSq, radius, strength, mode, idx, now) {
+      const diffX = baseX - fx;
+      const diffY = baseY - fy;
+      const distSq = diffX * diffX + diffY * diffY;
+      if (distSq >= radiusSq || distSq <= 0.01) return 0;
+
+      const dist = Math.sqrt(distSq);
+      const falloff = 1 - dist / radius;
+      const magForce = falloff * falloff * 14 * strength * 0.35;
+
+      if (mode === 'repel') {
+        state.vx[idx] += (diffX / dist) * magForce;
+        state.vy[idx] += (diffY / dist) * magForce;
+      } else if (mode === 'attract') {
+        state.vx[idx] -= (diffX / dist) * magForce * 0.85;
+        state.vy[idx] -= (diffY / dist) * magForce * 0.85;
+      } else if (mode === 'vortex') {
+        state.vx[idx] += (-diffY / dist) * magForce * 1.2 + (diffX / dist) * magForce * 0.2;
+        state.vy[idx] += (diffX / dist) * magForce * 1.2 + (diffY / dist) * magForce * 0.2;
+      }
+      return falloff;
     }
 
     function renderFrame(now, targetCtx = ctx, scaleFactor = 1) {
@@ -903,7 +1070,7 @@
       const drawTileW = atlasTileW * 0.5;
       const drawTileH = atlasTileH * 0.5;
 
-      const { cols, rows, ditherGrid, rgbGrid, edgeMag, edgeChar, dx, dy, vx, vy, rowNoise, pointer } = state;
+      const { cols, rows, ditherGrid, rgbGrid, edgeMag, edgeChar, dx, dy, vx, vy, rowNoise, pointer, pins } = state;
       const revealElapsed = (now - state.revealStart) / 1000;
       const timeSec = now * 0.001;
 
@@ -915,10 +1082,30 @@
       const stiffness = 0.14;
       const damping = 0.78;
 
-      if (isTrueColor) {
+      if (isTrueColor || config.matrixRain) {
         targetCtx.font = `600 ${cellH}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
         targetCtx.textAlign = 'center';
         targetCtx.textBaseline = 'middle';
+      }
+
+      // Optional Matrix Background Rain Layer
+      if (config.matrixRain) {
+        const rainChars = '01ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿ';
+        targetCtx.fillStyle = config.colorHigh;
+        for (let x = 0; x < cols; x += 2) {
+          const headY = Math.floor(state.rainDrops[x]);
+          const px = x * cellW + cellW * 0.5;
+          for (let trail = 0; trail < 10; trail++) {
+            const ry = headY - trail;
+            if (ry < 0 || ry >= rows) continue;
+            const idx = ry * cols + x;
+            if (ditherGrid[idx] > 0.15) continue; // stay behind subject
+            targetCtx.globalAlpha = (1 - trail / 10) * 0.22;
+            const rc = rainChars[(x + ry + Math.floor(timeSec * 12)) % rainChars.length];
+            targetCtx.fillText(rc, px, ry * cellH + cellH * 0.5);
+          }
+        }
+        targetCtx.globalAlpha = 1;
       }
 
       state.shockwaves = state.shockwaves.filter(sw => (now - sw.start) < 1400);
@@ -962,29 +1149,23 @@
           let glitchOffsetX = 0;
 
           if (pointer.active && strength > 0) {
-            const diffX = baseX - pointer.x;
-            const diffY = baseY - pointer.y;
-            const distSq = diffX * diffX + diffY * diffY;
-            if (distSq < radiusSq && distSq > 0.01) {
-              const dist = Math.sqrt(distSq);
-              const falloff = 1 - dist / radius;
-              const magForce = falloff * falloff * 14 * strength * 0.35;
-
-              if (cursorMode === 'repel') {
-                vx[idx] += (diffX / dist) * magForce;
-                vy[idx] += (diffY / dist) * magForce;
-              } else if (cursorMode === 'attract') {
-                vx[idx] -= (diffX / dist) * magForce * 0.85;
-                vy[idx] -= (diffY / dist) * magForce * 0.85;
-              } else if (cursorMode === 'vortex') {
-                // Tangential swirl + slight outward lift
-                vx[idx] += (-diffY / dist) * magForce * 1.2 + (diffX / dist) * magForce * 0.2;
-                vy[idx] += (diffX / dist) * magForce * 1.2 + (diffY / dist) * magForce * 0.2;
-              } else if (cursorMode === 'glitch') {
+            if (cursorMode === 'glitch') {
+              const dist = Math.hypot(baseX - pointer.x, baseY - pointer.y);
+              if (dist < radius) {
+                const falloff = 1 - dist / radius;
                 glitchOffsetX = Math.sin(now * 0.08 + y * 1.7) * falloff * 18 * strength;
+                hoverBoost = falloff;
               }
-              hoverBoost = falloff;
+            } else {
+              hoverBoost = applyFieldForce(baseX, baseY, pointer.x, pointer.y, radiusSq, radius, strength, cursorMode, idx, now);
             }
+          }
+
+          // Persistent Gravity Well Pins
+          for (let p = 0; p < pins.length; p++) {
+            const pin = pins[p];
+            const pinBoost = applyFieldForce(baseX, baseY, pin.x, pin.y, radiusSq, radius, strength * 0.75, pin.mode, idx, now);
+            if (pinBoost > hoverBoost) hoverBoost = pinBoost * 0.8;
           }
 
           for (let s = 0; s < state.shockwaves.length; s++) {
@@ -1016,6 +1197,19 @@
 
           const px = baseX + dx[idx] + revealSlideX + glitchOffsetX;
           const py = baseY + dy[idx];
+
+          // Optional Chromatic Aberration RGB Split on displaced/excited glyphs
+          const velMag = Math.hypot(vx[idx], vy[idx]);
+          if (config.rgbSplit && (velMag > 0.25 || hoverBoost > 0.1)) {
+            const shift = Math.min(7, velMag * 1.6 + hoverBoost * 3.5);
+            targetCtx.font = `600 ${cellH}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+            targetCtx.textAlign = 'center';
+            targetCtx.textBaseline = 'middle';
+            targetCtx.fillStyle = `rgba(255, 40, 90, ${(finalAlpha * 0.65).toFixed(3)})`;
+            targetCtx.fillText(ch, px - shift, py);
+            targetCtx.fillStyle = `rgba(0, 240, 255, ${(finalAlpha * 0.65).toFixed(3)})`;
+            targetCtx.fillText(ch, px + shift, py);
+          }
 
           if (isTrueColor) {
             const rgbIdx = idx * 3;
@@ -1094,46 +1288,84 @@
       targetCtx.restore();
     }
 
-    function loadImageFile(file) {
-      if (!file || !file.type.startsWith('image/')) return;
-      stopWebcam();
-      const url = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = () => {
-        sourceCanvas.width = img.naturalWidth;
-        sourceCanvas.height = img.naturalHeight;
-        sourceCtx.drawImage(img, 0, 0);
-        URL.revokeObjectURL(url);
-        state.mode = 'IMAGE';
-        sampleGrid(true);
-        showToast('PORTRAIT LOADED');
-      };
-      img.src = url;
+    // Media Input Management (Images, Videos, Webcam, Screen Share)
+    function stopActiveMedia() {
+      if (state.liveStream) {
+        state.liveStream.getTracks().forEach(t => t.stop());
+        state.liveStream = null;
+      }
+      if (state.videoUrl) {
+        URL.revokeObjectURL(state.videoUrl);
+        state.videoUrl = null;
+      }
+      videoEl.pause();
+      videoEl.srcObject = null;
+      videoEl.removeAttribute('src');
+
+      const btnWebcam = document.getElementById('btn-webcam');
+      const btnScreen = document.getElementById('btn-screen');
+      const btnFreeze = document.getElementById('btn-freeze');
+      btnWebcam.classList.remove('active');
+      btnWebcam.textContent = 'Webcam';
+      btnScreen.classList.remove('active');
+      btnScreen.textContent = 'Screen';
+      btnFreeze.style.display = 'none';
+    }
+
+    function loadMediaFile(file) {
+      if (!file) return;
+      stopActiveMedia();
+
+      if (file.type.startsWith('video/')) {
+        const url = URL.createObjectURL(file);
+        state.videoUrl = url;
+        videoEl.src = url;
+        videoEl.play().then(() => {
+          state.mode = 'VIDEO';
+          document.getElementById('btn-freeze').style.display = 'inline-block';
+          state.revealStart = performance.now();
+          showToast('LOOPING VIDEO LOADED');
+        });
+        return;
+      }
+
+      if (file.type.startsWith('image/')) {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          sourceCanvas.width = img.naturalWidth;
+          sourceCanvas.height = img.naturalHeight;
+          sourceCtx.drawImage(img, 0, 0);
+          URL.revokeObjectURL(url);
+          state.mode = 'IMAGE';
+          sampleGrid(true);
+          showToast('PORTRAIT LOADED');
+        };
+        img.src = url;
+      }
     }
 
     async function toggleWebcam() {
       const btnWebcam = document.getElementById('btn-webcam');
-      const btnFreeze = document.getElementById('btn-freeze');
-
-      if (state.webcamStream) {
-        stopWebcam();
+      if (state.mode === 'WEBCAM') {
+        stopActiveMedia();
         state.mode = 'IMAGE';
         sampleGrid(true);
         return;
       }
-
+      stopActiveMedia();
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
           video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
           audio: false
         });
-        state.webcamStream = stream;
+        state.liveStream = stream;
         videoEl.srcObject = stream;
         await videoEl.play();
         state.mode = 'WEBCAM';
         btnWebcam.classList.add('active');
         btnWebcam.textContent = 'Stop Cam';
-        btnFreeze.style.display = 'inline-block';
+        document.getElementById('btn-freeze').style.display = 'inline-block';
         state.revealStart = performance.now();
         showToast('LIVE WEBCAM ACTIVE');
       } catch (err) {
@@ -1141,35 +1373,58 @@
       }
     }
 
-    function stopWebcam() {
-      if (state.webcamStream) {
-        state.webcamStream.getTracks().forEach(t => t.stop());
-        state.webcamStream = null;
+    async function toggleScreenShare() {
+      const btnScreen = document.getElementById('btn-screen');
+      if (state.mode === 'SCREEN') {
+        stopActiveMedia();
+        state.mode = 'IMAGE';
+        sampleGrid(true);
+        return;
       }
-      const btnWebcam = document.getElementById('btn-webcam');
-      const btnFreeze = document.getElementById('btn-freeze');
-      btnWebcam.classList.remove('active');
-      btnWebcam.textContent = 'Webcam';
-      btnFreeze.style.display = 'none';
+      stopActiveMedia();
+      try {
+        const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+        state.liveStream = stream;
+        videoEl.srcObject = stream;
+        await videoEl.play();
+        state.mode = 'SCREEN';
+        btnScreen.classList.add('active');
+        btnScreen.textContent = 'Stop Screen';
+        document.getElementById('btn-freeze').style.display = 'inline-block';
+        state.revealStart = performance.now();
+        stream.getVideoTracks()[0].onended = () => {
+          if (state.mode === 'SCREEN') {
+            stopActiveMedia();
+            state.mode = 'PROCEDURAL';
+            sampleGrid(true);
+          }
+        };
+        showToast('LIVE SCREEN CAPTURE ACTIVE');
+      } catch (err) {
+        if (err.name !== 'NotAllowedError') alert('Screen capture error: ' + err.message);
+      }
     }
 
-    function freezeWebcamFrame() {
-      if (state.mode !== 'WEBCAM' || videoEl.readyState < 2) return;
+    function freezeLiveFrame() {
+      if (!isLiveVideoMode() || videoEl.readyState < 2) return;
       const vw = videoEl.videoWidth || 640;
       const vh = videoEl.videoHeight || 480;
       sourceCanvas.width = vw;
       sourceCanvas.height = vh;
       sourceCtx.save();
-      sourceCtx.translate(vw, 0);
-      sourceCtx.scale(-1, 1);
+      if (state.mode === 'WEBCAM') {
+        sourceCtx.translate(vw, 0);
+        sourceCtx.scale(-1, 1);
+      }
       sourceCtx.drawImage(videoEl, 0, 0, vw, vh);
       sourceCtx.restore();
-      stopWebcam();
+      stopActiveMedia();
       state.mode = 'FROZEN';
       sampleGrid(false);
       showToast('FRAME FROZEN');
     }
 
+    // Export & Preset Management
     function buildAsciiLines() {
       const ramp = RAMPS[config.rampKey];
       const rampLen = ramp.length - 1;
@@ -1228,7 +1483,7 @@
         luma: Array.from(state.ditherGrid, v => Number(v.toFixed(3))),
         lines: buildAsciiLines()
       };
-      const jsContent = `// Generated by Living ASCII Portrait Studio Pro\nexport const PORTRAIT_DATA = ${JSON.stringify(payload, null, 2)};\n`;
+      const jsContent = `// Generated by Living ASCII Portrait Studio Ultra v2.0\nexport const PORTRAIT_DATA = ${JSON.stringify(payload, null, 2)};\n`;
       downloadBlob(new Blob([jsContent], { type: 'application/javascript' }), 'portrait-data.js');
       showToast('DOWNLOADED portrait-data.js');
     }
@@ -1274,6 +1529,56 @@
       }, 5000);
     }
 
+    function saveStudioPreset() {
+      const json = JSON.stringify(config, null, 2);
+      downloadBlob(new Blob([json], { type: 'application/json' }), `ascii-studio-preset-${Date.now()}.json`);
+      showToast('SAVED STUDIO PRESET JSON');
+    }
+
+    function syncControlsFromConfig() {
+      document.getElementById('ctrl-cell').value = config.cellSize;
+      document.getElementById('val-cell').textContent = `${config.cellSize}px`;
+      document.getElementById('ctrl-bright').value = config.brightness;
+      document.getElementById('val-bright').textContent = config.brightness.toFixed(2);
+      document.getElementById('ctrl-gamma').value = config.gamma;
+      document.getElementById('val-gamma').textContent = config.gamma.toFixed(2);
+      document.getElementById('ctrl-cutoff').value = config.cutoff;
+      document.getElementById('val-cutoff').textContent = config.cutoff.toFixed(2);
+      document.getElementById('ctrl-isolate').value = config.isolate;
+      document.getElementById('val-isolate').textContent = config.isolate.toFixed(2);
+      document.getElementById('ctrl-edge').value = config.edgeThreshold;
+      document.getElementById('val-edge').textContent = config.edgeThreshold.toFixed(2);
+      document.getElementById('ctrl-radius').value = config.forceRadius;
+      document.getElementById('val-radius').textContent = `${config.forceRadius}px`;
+      document.getElementById('ctrl-strength').value = config.forceStrength;
+      document.getElementById('val-strength').textContent = config.forceStrength.toFixed(1);
+
+      document.getElementById('ramp-select').value = config.rampKey;
+      document.getElementById('theme-select').value = config.themeKey;
+      document.getElementById('cursor-select').value = config.cursorMode;
+
+      document.getElementById('pick-low').value = config.colorLow;
+      document.getElementById('pick-high').value = config.colorHigh;
+      document.getElementById('pick-bg').value = config.colorBg;
+      document.body.style.background = config.colorBg;
+
+      const setToggle = (id, label, val) => {
+        const el = document.getElementById(id);
+        el.textContent = `${label}: ${val ? 'ON' : 'OFF'}`;
+        el.classList.toggle('active', val);
+      };
+      setToggle('invert-toggle', 'Invert', config.invert);
+      setToggle('dither-toggle', 'Dither', config.dither);
+      setToggle('rain-toggle', 'Matrix Rain', config.matrixRain);
+      setToggle('rgb-toggle', 'RGB Split', config.rgbSplit);
+      setToggle('crt-toggle', 'CRT', config.crt);
+      setToggle('edge-toggle', 'Sobel', config.edgeContours);
+      setToggle('bloom-toggle', 'Bloom', config.bloom);
+
+      rebuildGlyphAtlas();
+      sampleGrid(false);
+    }
+
     function resizeCanvas() {
       state.width = window.innerWidth;
       state.height = window.innerHeight;
@@ -1303,7 +1608,14 @@
     });
     canvas.addEventListener('pointerleave', () => { state.pointer.active = false; });
     canvas.addEventListener('pointerdown', e => {
-      state.shockwaves.push({ x: e.clientX, y: e.clientY, start: performance.now() });
+      if (e.shiftKey) {
+        const pinMode = config.cursorMode === 'glitch' ? 'vortex' : config.cursorMode;
+        state.pins.push({ x: e.clientX, y: e.clientY, mode: pinMode });
+        document.getElementById('btn-clear-pins').textContent = `Clear Pins (${state.pins.length})`;
+        showToast(`PINNED ${pinMode.toUpperCase()} NODE (#${state.pins.length})`);
+      } else {
+        state.shockwaves.push({ x: e.clientX, y: e.clientY, start: performance.now() });
+      }
       wakeDock();
     });
 
@@ -1313,11 +1625,10 @@
       e.preventDefault();
       dropOverlay.classList.remove('visible');
       if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-        loadImageFile(e.dataTransfer.files[0]);
+        loadMediaFile(e.dataTransfer.files[0]);
       }
     });
 
-    // Keyboard Pro Shortcuts
     window.addEventListener('keydown', e => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
       const key = e.key.toLowerCase();
@@ -1329,6 +1640,8 @@
         document.getElementById('edge-toggle').click();
       } else if (key === 'd') {
         document.getElementById('dither-toggle').click();
+      } else if (key === 'i') {
+        document.getElementById('invert-toggle').click();
       } else if (key === 'h') {
         hudTop.classList.toggle('hud-hidden');
         dockWrapper.classList.toggle('hud-hidden');
@@ -1337,12 +1650,31 @@
       }
     });
 
+    // Dock & Drawer Event Wiring
     document.getElementById('btn-upload').addEventListener('click', () => fileInput.click());
-    fileInput.addEventListener('change', e => { if (e.target.files[0]) loadImageFile(e.target.files[0]); });
+    fileInput.addEventListener('change', e => { if (e.target.files[0]) loadMediaFile(e.target.files[0]); });
     document.getElementById('btn-webcam').addEventListener('click', toggleWebcam);
-    document.getElementById('btn-freeze').addEventListener('click', freezeWebcamFrame);
+    document.getElementById('btn-screen').addEventListener('click', toggleScreenShare);
+    document.getElementById('btn-freeze').addEventListener('click', freezeLiveFrame);
     document.getElementById('btn-audio').addEventListener('click', toggleAudioMic);
     document.getElementById('btn-replay').addEventListener('click', () => { state.revealStart = performance.now(); });
+
+    // Custom Text Modal
+    document.getElementById('btn-text').addEventListener('click', () => {
+      textModal.classList.add('open');
+      const inp = document.getElementById('custom-text-input');
+      inp.focus();
+      inp.select();
+    });
+    document.getElementById('btn-text-cancel').addEventListener('click', () => textModal.classList.remove('open'));
+    document.getElementById('btn-text-apply').addEventListener('click', () => {
+      textModal.classList.remove('open');
+      renderCustomTextSource(document.getElementById('custom-text-input').value);
+    });
+    document.getElementById('custom-text-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('btn-text-apply').click();
+      if (e.key === 'Escape') textModal.classList.remove('open');
+    });
 
     document.getElementById('ramp-select').addEventListener('change', e => {
       config.rampKey = e.target.value;
@@ -1395,11 +1727,27 @@
     pickHigh.addEventListener('input', onCustomColorChange);
     pickBg.addEventListener('input', onCustomColorChange);
 
+    document.getElementById('invert-toggle').addEventListener('click', e => {
+      config.invert = !config.invert;
+      e.target.textContent = `Invert: ${config.invert ? 'ON' : 'OFF'}`;
+      e.target.classList.toggle('active', config.invert);
+      if (!isLiveVideoMode()) sampleGrid(false);
+    });
     document.getElementById('dither-toggle').addEventListener('click', e => {
       config.dither = !config.dither;
       e.target.textContent = `Dither: ${config.dither ? 'ON' : 'OFF'}`;
       e.target.classList.toggle('active', config.dither);
       computeDitheredGrid();
+    });
+    document.getElementById('rain-toggle').addEventListener('click', e => {
+      config.matrixRain = !config.matrixRain;
+      e.target.textContent = `Matrix Rain: ${config.matrixRain ? 'ON' : 'OFF'}`;
+      e.target.classList.toggle('active', config.matrixRain);
+    });
+    document.getElementById('rgb-toggle').addEventListener('click', e => {
+      config.rgbSplit = !config.rgbSplit;
+      e.target.textContent = `RGB Split: ${config.rgbSplit ? 'ON' : 'OFF'}`;
+      e.target.classList.toggle('active', config.rgbSplit);
     });
     document.getElementById('edge-toggle').addEventListener('click', e => {
       config.edgeContours = !config.edgeContours;
@@ -1421,6 +1769,39 @@
       e.target.classList.toggle('active', tuningPanel.classList.contains('open'));
     });
 
+    document.getElementById('btn-clear-pins').addEventListener('click', e => {
+      state.pins = [];
+      e.target.textContent = 'Clear Pins (0)';
+      showToast('CLEARED ALL FORCE NODES');
+    });
+
+    document.getElementById('btn-save-preset').addEventListener('click', saveStudioPreset);
+    document.getElementById('btn-load-preset').addEventListener('click', () => presetInput.click());
+    presetInput.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          Object.assign(config, DEFAULT_CONFIG, parsed);
+          syncControlsFromConfig();
+          showToast('LOADED STUDIO PRESET');
+        } catch {
+          alert('Invalid preset JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      Object.assign(config, DEFAULT_CONFIG);
+      state.pins = [];
+      document.getElementById('btn-clear-pins').textContent = 'Clear Pins (0)';
+      syncControlsFromConfig();
+      showToast('RESET TO STUDIO DEFAULTS');
+    });
+
     const bindSlider = (id, valId, suffix, onUpdate) => {
       const el = document.getElementById(id);
       const valEl = document.getElementById(valId);
@@ -1431,9 +1812,10 @@
       });
     };
     bindSlider('ctrl-cell', 'val-cell', 'px', v => { config.cellSize = v; rebuildGlyphAtlas(); sampleGrid(false); });
-    bindSlider('ctrl-gamma', 'val-gamma', '', v => { config.gamma = v; if (state.mode !== 'WEBCAM') sampleGrid(false); });
-    bindSlider('ctrl-cutoff', 'val-cutoff', '', v => { config.cutoff = v; if (state.mode !== 'WEBCAM') sampleGrid(false); });
-    bindSlider('ctrl-isolate', 'val-isolate', '', v => { config.isolate = v; if (state.mode !== 'WEBCAM') sampleGrid(false); });
+    bindSlider('ctrl-bright', 'val-bright', '', v => { config.brightness = v; if (!isLiveVideoMode()) sampleGrid(false); });
+    bindSlider('ctrl-gamma', 'val-gamma', '', v => { config.gamma = v; if (!isLiveVideoMode()) sampleGrid(false); });
+    bindSlider('ctrl-cutoff', 'val-cutoff', '', v => { config.cutoff = v; if (!isLiveVideoMode()) sampleGrid(false); });
+    bindSlider('ctrl-isolate', 'val-isolate', '', v => { config.isolate = v; if (!isLiveVideoMode()) sampleGrid(false); });
     bindSlider('ctrl-edge', 'val-edge', '', v => { config.edgeThreshold = v; });
     bindSlider('ctrl-radius', 'val-radius', 'px', v => { config.forceRadius = v; });
     bindSlider('ctrl-strength', 'val-strength', '', v => { config.forceStrength = v; });
